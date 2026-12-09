@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CineVault | Orijinal Film & 4K Koleksiyon Mağazası</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card-bg: #151d30;
+      --card-hover: #1b2640;
+      --primary: #f59e0b;
+      --primary-hover: #d97706;
+      --accent: #ef4444;
+      --text: #f3f4f6;
+      --text-muted: #9ca3af;
+      --border: #222f49;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background-color: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+    
+    /* Navbar */
+    .navbar {
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 100;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1rem 5%;
+    }
+    .logo { font-size: 1.5rem; font-weight: 800; color: var(--primary); text-decoration: none; display: flex; align-items: center; gap: 8px; letter-spacing: 0.5px; }
+    .logo span { color: #fff; }
+    .nav-links { display: flex; align-items: center; gap: 1.5rem; }
+    .nav-links a { color: var(--text); text-decoration: none; font-weight: 500; transition: color .2s; }
+    .nav-links a:hover, .nav-links a.active { color: var(--primary); }
+    .cart-btn {
+      background: var(--card-bg); border: 1px solid var(--border); color: #fff;
+      padding: 0.6rem 1rem; border-radius: 999px; cursor: pointer;
+      display: flex; align-items: center; gap: 8px; font-weight: 600; transition: all .2s;
+    }
+    .cart-btn:hover { background: var(--card-hover); border-color: var(--primary); }
+    .cart-badge {
+      background: var(--accent); color: #fff; font-size: 0.75rem;
+      padding: 2px 7px; border-radius: 999px; font-weight: 700;
+    }
+
+    /* Hero Section */
+    .hero {
+      background: linear-gradient(180deg, rgba(15,23,42,0.8) 0%, rgba(11,15,25,1) 100%),
+                  radial-gradient(ellipse at 50% 20%, rgba(245,158,11,0.15) 0%, transparent 60%);
+      padding: 5rem 5% 4rem; text-align: center;
+    }
+    .hero-tag { display: inline-block; background: rgba(245,158,11,0.15); color: var(--primary); padding: 6px 14px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; margin-bottom: 1.2rem; border: 1px solid rgba(245,158,11,0.3); }
+    .hero h1 { font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 800; line-height: 1.2; margin-bottom: 1rem; }
+    .hero p { max-width: 650px; margin: 0 auto 2rem; color: var(--text-muted); font-size: 1.1rem; line-height: 1.6; }
+    .btn-scroll {
+      background: var(--primary); color: #000; font-weight: 700; border: none;
+      padding: 0.85rem 2rem; border-radius: 8px; cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 8px; transition: transform .2s, background .2s;
+    }
+    .btn-scroll:hover { background: var(--primary-hover); transform: translateY(-2px); }
+
+    /* Controls: Search & Category */
+    .controls-section { max-width: 1200px; margin: 0 auto; padding: 0 5%; width: 100%; }
+    .search-bar-wrapper { margin-bottom: 1.5rem; }
+    .search-bar {
+      width: 100%; background: var(--card-bg); border: 1px solid var(--border);
+      color: #fff; padding: 1rem 1.25rem; border-radius: 12px; font-size: 1rem;
+      outline: none; transition: border-color .2s;
+    }
+    .search-bar:focus { border-color: var(--primary); }
+    .category-filters { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 2.5rem; }
+    .filter-btn {
+      background: var(--card-bg); border: 1px solid var(--border); color: var(--text);
+      padding: 0.5rem 1.1rem; border-radius: 999px; cursor: pointer; font-size: 0.9rem;
+      transition: all .2s;
+    }
+    .filter-btn:hover, .filter-btn.active {
+      background: var(--primary); color: #000; border-color: var(--primary); font-weight: 600;
+    }
+
+    /* Product Grid */
+    .grid-section { max-width: 1200px; margin: 0 auto 5rem; padding: 0 5%; width: 100%; }
+    .products-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 1.75rem;
+    }
+    .product-card {
+      background: var(--card-bg); border: 1px solid var(--border); border-radius: 14px;
+      overflow: hidden; display: flex; flex-direction: column; transition: transform .25s, border-color .25s;
+      position: relative;
+    }
+    .product-card:hover { transform: translateY(-5px); border-color: rgba(245,158,11,0.5); }
+    .card-img-wrap { position: relative; width: 100%; aspect-ratio: 3/2; overflow: hidden; background: #000; }
+    .card-img-wrap img { width: 100%; height: 100%; object-fit: cover; transition: transform .3s; }
+    .product-card:hover .card-img-wrap img { transform: scale(1.04); }
+    .badge-discount {
+      position: absolute; top: 10px; left: 10px; background: var(--accent); color: #fff;
+      font-size: 0.75rem; font-weight: 700; padding: 4px 8px; border-radius: 6px;
+    }
+    .badge-stock {
+      position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.75); color: #fbbf24;
+      border: 1px solid #fbbf24; font-size: 0.72rem; font-weight: 700; padding: 4px 8px; border-radius: 6px;
+    }
+    .card-body { padding: 1.25rem; display: flex; flex-direction: column; flex-grow: 1; }
+    .card-category { color: var(--primary); font-size: 0.8rem; font-weight: 600; text-transform: uppercase; margin-bottom: 0.4rem; }
+    .card-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem; line-height: 1.4; }
+    .card-desc { font-size: 0.88rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 1rem; flex-grow: 1; }
+    .price-row { display: flex; align-items: baseline; gap: 8px; margin-bottom: 1.25rem; }
+    .price-current { font-size: 1.35rem; font-weight: 800; color: #fff; }
+    .price-old { font-size: 0.95rem; color: var(--text-muted); text-decoration: line-through; }
+    .card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn-details, .btn-add {
+      padding: 0.65rem; border-radius: 8px; font-size: 0.88rem; font-weight: 600;
+      text-align: center; text-decoration: none; cursor: pointer; transition: all .2s; border: none;
+    }
+    .btn-details { background: rgba(255,255,255,0.06); color: var(--text); border: 1px solid var(--border); }
+    .btn-details:hover { background: rgba(255,255,255,0.12); }
+    .btn-add { background: var(--primary); color: #000; }
+    .btn-add:hover { background: var(--primary-hover); }
+
+    /* Cart Modal */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(4px); z-index: 999; display: none; align-items: center; justify-content: center;
+      padding: 1rem;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal-box {
+      background: var(--card-bg); border: 1px solid var(--border); width: 100%; max-width: 500px;
+      border-radius: 16px; padding: 1.5rem; max-height: 90vh; display: flex; flex-direction: column;
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 1rem; margin-bottom: 1rem; }
+    .modal-header h3 { font-size: 1.25rem; font-weight: 700; }
+    .close-btn { background: none; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer; }
+    .cart-items-list { overflow-y: auto; flex-grow: 1; display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1rem; }
+    .cart-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0.75rem; background: rgba(0,0,0,0.25); border-radius: 8px; border: 1px solid var(--border);
+    }
+    .cart-item-info h4 { font-size: 0.95rem; margin-bottom: 4px; }
+    .cart-item-info span { font-size: 0.85rem; color: var(--primary); font-weight: 600; }
+    .cart-item-remove { background: #ef444420; color: #ef4444; border: 1px solid #ef444440; padding: 4px 8px; border-radius: 6px; cursor: pointer; font-size: 0.8rem; }
+    .cart-total { display: flex; justify-content: space-between; font-size: 1.15rem; font-weight: 700; padding: 1rem 0; border-top: 1px solid var(--border); }
+    .modal-actions { display: flex; gap: 10px; }
+    .btn-clear { flex: 1; background: transparent; border: 1px solid #ef4444; color: #ef4444; padding: 0.75rem; border-radius: 8px; cursor: pointer; font-weight: 600; }
+    .btn-checkout { flex: 2; background: var(--primary); border: none; color: #000; padding: 0.75rem; border-radius: 8px; cursor: pointer; font-weight: 700; }
+
+    /* Footer */
+    footer {
+      margin-top: auto; background: #080c14; border-top: 1px solid var(--border);
+      padding: 2.5rem 5%; text-align: center; color: var(--text-muted); font-size: 0.9rem;
+    }
+    footer a { color: var(--primary); text-decoration: none; }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <a href="index.html" class="logo">🎬 <span>Cine</span>Vault</a>
+    <nav class="nav-links">
+      <a href="index.html" class="active">Katalog</a>
+      <a href="contact.html">İletişim & SSS</a>
+      <button class="cart-btn" id="cartOpenBtn">
+        🛒 Sepet <span class="cart-badge" id="sepet-sayac">0</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Hero Banner -->
+  <section class="hero">
+    <span class="hero-tag">🔥 Özel Koleksiyoncu İndirimleri Başladı</span>
+    <h1>Sinema Tutkunuza Özel<br>Orijinal 4K & Koleksiyon Sürümleri</h1>
+    <p>Nadir bulunan Steelbook basımlar, yönetmen kesimleri ve numaralı özel kutular tek adreste. Sinemayı evinize getirin.</p>
+    <a href="#catalog" class="btn-scroll">Koleksiyonu Keşfet ↓</a>
+  </section>
+
+  <!-- Search & Category Filters -->
+  <section class="controls-section" id="catalog">
+    <div class="search-bar-wrapper">
+      <input type="text" id="searchInput" class="search-bar" placeholder="Film adı veya açıklama ile ara...">
+    </div>
+    <div class="category-filters" id="categoryContainer">
+      <button class="filter-btn active" data-category="ALL">Tümü</button>
+    </div>
+  </section>
+
+  <!-- Product Grid -->
+  <main class="grid-section">
+    <div class="products-grid" id="productsGrid">
+      <!-- Dinamik Kartlar -->
+    </div>
+  </main>
+
+  <!-- Sepet Modalı -->
+  <div class="modal-overlay" id="cartModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Alışveriş Sepetiniz</h3>
+        <button class="close-btn" id="cartCloseBtn">&times;</button>
+      </div>
+      <div class="cart-items-list" id="cartItemsList">
+        <p style="text-align:center; color:var(--text-muted); padding: 2rem 0;">Sepetiniz boş.</p>
+      </div>
+      <div class="cart-total">
+        <span>Toplam Tutar:</span>
+        <span id="cartTotalPrice" style="color:var(--primary);">0 TL</span>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-clear" id="cartClearBtn">Temizle</button>
+        <button class="btn-checkout" onclick="alert('Sipariş tamamlama adımına yönlendiriliyorsunuz.')">Siparişi Tamamla</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2025 CineVault Film Dağıtım & Koleksiyon Ltd. Tüm hakları saklıdır. Orijinal lisanslı ürün garantisi.</p>
+  </footer>
+
+  <script>
+    let allProducts = [];
+    let activeCategory = 'ALL';
+
+    // Sepet Fonksiyonları
+    function getCart() { return JSON.parse(localStorage.getItem('cinevault_cart') || '[]'); }
+    function saveCart(cart) { 
+      localStorage.setItem('cinevault_cart', JSON.stringify(cart)); 
+      updateCartBadge();
+    }
+    function updateCartBadge() {
+      const badge = document.getElementById('sepet-sayac');
+      if (!badge) return;
+      const cart = getCart();
+      const count = cart.reduce((acc, item) => acc + item.adet, 0);
+      badge.textContent = count;
+    }
+
+    function addToCart(productId, count = 1) {
+      const product = allProducts.find(p => p.id === productId);
+      if (!product) return;
+      let cart = getCart();
+      const existing = cart.find(item => item.id === productId);
+      
+      if (existing) {
+        if (existing.adet + count > product.stok) {
+          alert(`Maksimum stok adedine ulaştınız (Kalan Stok: ${product.stok})`);
+          return;
+        }
+        existing.adet += count;
+      } else {
+        cart.push({
+          id: product.id,
+          ad: product.ad,
+          fiyat: product.fiyat,
+          gorsel: product.gorsel,
+          adet: count,
+          stok: product.stok
+        });
+      }
+      saveCart(cart);
+      renderCartModal();
+      alert(`"${product.ad}" sepete eklendi!`);
+    }
+
+    function removeFromCart(productId) {
+      let cart = getCart().filter(item => item.id !== productId);
+      saveCart(cart);
+      renderCartModal();
+    }
+
+    function renderCartModal() {
+      const container = document.getElementById('cartItemsList');
+      const totalEl = document.getElementById('cartTotalPrice');
+      const cart = getCart();
+      if (cart.length === 0) {
+        container.innerHTML = '<p style="text-align:center; color:var(--text-muted); padding: 2rem 0;">Sepetiniz henüz boş.</p>';
+        totalEl.textContent = '0 TL';
+        return;
+      }
+      let html = '';
+      let sum = 0;
+      cart.forEach(item => {
+        sum += item.fiyat * item.adet;
+        html += `
+          <div class="cart-item">
+            <div class="cart-item-info">
+              <h4>${item.ad}</h4>
+              <span>${item.adet} adet × ${item.fiyat.toLocaleString('tr-TR')} TL</span>
+            </div>
+            <button class="cart-item-remove" onclick="removeFromCart(${item.id})">Sil</button>
+          </div>
+        `;
+      });
+      container.innerHTML = html;
+      totalEl.textContent = `${sum.toLocaleString('tr-TR')} TL`;
+    }
+
+    // Ürünleri ve Kategorileri Çek
+    async function init() {
+      try {
+        const res = await fetch('products.json');
+        allProducts = await res.json();
+        setupCategories();
+        renderProducts();
+        updateCartBadge();
+      } catch (err) {
+        console.error('Veri yüklenemedi:', err);
+      }
+    }
+
+    function setupCategories() {
+      const categories = ['ALL', ...new Set(allProducts.map(p => p.kategori))];
+      const container = document.getElementById('categoryContainer');
+      container.innerHTML = '';
+      categories.forEach(cat => {
+        const btn = document.createElement('button');
+        btn.className = `filter-btn ${cat === 'ALL' ? 'active' : ''}`;
+        btn.textContent = cat === 'ALL' ? 'Tümü' : cat;
+        btn.onclick = () => {
+          document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          activeCategory = cat;
+          renderProducts();
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function renderProducts() {
+      const query = document.getElementById('searchInput').value.toLowerCase();
+      const grid = document.getElementById('productsGrid');
+
+      const filtered = allProducts.filter(p => {
+        const matchCategory = activeCategory === 'ALL' || p.kategori === activeCategory;
+        const matchSearch = p.ad.toLowerCase().includes(query) || p.kisa_aciklama.toLowerCase().includes(query);
+        return matchCategory && matchSearch;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '<p style="grid-column: 1/-1; text-align:center; color:var(--text-muted); padding: 3rem 0;">Aramanıza uygun film bulunamadı.</p>';
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => {
+        const hasDiscount = item.eski_fiyat && item.eski_fiyat > item.fiyat;
+        const discountRate = hasDiscount ? Math.round(((item.eski_fiyat - item.fiyat) / item.eski_fiyat) * 100) : 0;
+        const isLowStock = item.stok < 5;
+
+        return `
+          <div class="product-card">
+            <div class="card-img-wrap">
+              <img src="${item.gorsel}" alt="${item.ad}" loading="lazy">
+              ${hasDiscount ? `<span class="badge-discount">%${discountRate} İndirim</span>` : ''}
+              ${isLowStock ? `<span class="badge-stock">⚠️ Son ${item.stok} Ürün!</span>` : ''}
+            </div>
+            <div class="card-body">
+              <span class="card-category">${item.kategori}</span>
+              <h3 class="card-title">${item.ad}</h3>
+              <p class="card-desc">${item.kisa_aciklama}</p>
+              <div class="price-row">
+                <span class="price-current">${item.fiyat.toLocaleString('tr-TR')} TL</span>
+                ${hasDiscount ? `<span class="price-old">${item.eski_fiyat.toLocaleString('tr-TR')} TL</span>` : ''}
+              </div>
+              <div class="card-actions">
+                <a href="product.html?id=${item.id}" class="btn-details">Detaylar</a>
+                <button class="btn-add" onclick="addToCart(${item.id})">Sepete Ekle</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Modal Events
+    const cartModal = document.getElementById('cartModal');
+    document.getElementById('cartOpenBtn').onclick = () => { renderCartModal(); cartModal.classList.add('active'); };
+    document.getElementById('cartCloseBtn').onclick = () => cartModal.classList.remove('active');
+    document.getElementById('cartClearBtn').onclick = () => { saveCart([]); renderCartModal(); };
+    cartModal.onclick = (e) => { if (e.target === cartModal) cartModal.classList.remove('active'); };
+    document.getElementById('searchInput').addEventListener('input', renderProducts);
+
+    window.onload = init;
+  </script>
+</body>
+</html>

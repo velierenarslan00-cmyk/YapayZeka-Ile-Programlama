@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ürün Detayı | CineVault</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card-bg: #151d30;
+      --card-hover: #1b2640;
+      --primary: #f59e0b;
+      --primary-hover: #d97706;
+      --accent: #ef4444;
+      --text: #f3f4f6;
+      --text-muted: #9ca3af;
+      --border: #222f49;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background-color: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+    
+    .navbar {
+      background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100;
+      display: flex; justify-content: space-between; align-items: center; padding: 1rem 5%;
+    }
+    .logo { font-size: 1.5rem; font-weight: 800; color: var(--primary); text-decoration: none; display: flex; align-items: center; gap: 8px; }
+    .logo span { color: #fff; }
+    .nav-links { display: flex; align-items: center; gap: 1.5rem; }
+    .nav-links a { color: var(--text); text-decoration: none; font-weight: 500; }
+    .nav-links a:hover { color: var(--primary); }
+    .cart-btn {
+      background: var(--card-bg); border: 1px solid var(--border); color: #fff;
+      padding: 0.6rem 1rem; border-radius: 999px; cursor: pointer;
+      display: flex; align-items: center; gap: 8px; font-weight: 600;
+    }
+    .cart-badge { background: var(--accent); color: #fff; font-size: 0.75rem; padding: 2px 7px; border-radius: 999px; font-weight: 700; }
+
+    /* Detay Ana Alan */
+    .detail-container { max-width: 1100px; margin: 3rem auto; padding: 0 5%; width: 100%; flex-grow: 1; }
+    .breadcrumb { margin-bottom: 2rem; color: var(--text-muted); font-size: 0.9rem; }
+    .breadcrumb a { color: var(--text-muted); text-decoration: none; }
+    .breadcrumb a:hover { color: var(--primary); }
+    .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5rem; align-items: start; }
+
+    .image-box {
+      border-radius: 16px; overflow: hidden; border: 1px solid var(--border);
+      background: var(--card-bg); box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    }
+    .image-box img { width: 100%; height: auto; display: block; object-fit: cover; }
+
+    .content-box { display: flex; flex-direction: column; }
+    .cat-tag {
+      background: rgba(245,158,11,0.12); color: var(--primary);
+      padding: 4px 12px; border-radius: 6px; font-size: 0.82rem; font-weight: 700;
+      align-self: flex-start; margin-bottom: 0.75rem; text-transform: uppercase;
+      border: 1px solid rgba(245,158,11,0.3);
+    }
+    .title { font-size: 2.2rem; font-weight: 800; line-height: 1.25; margin-bottom: 0.75rem; }
+    .rating-row { display: flex; align-items: center; gap: 6px; color: #fbbf24; font-size: 1rem; margin-bottom: 1.5rem; }
+    .rating-number { color: #fff; font-weight: 700; margin-left: 4px; }
+    
+    .price-wrap { display: flex; align-items: baseline; gap: 14px; margin-bottom: 1.5rem; }
+    .current-price { font-size: 2rem; font-weight: 900; color: #fff; }
+    .old-price { font-size: 1.2rem; color: var(--text-muted); text-decoration: line-through; }
+    .badge-discount-tag { background: var(--accent); color: #fff; font-size: 0.8rem; font-weight: 700; padding: 4px 8px; border-radius: 6px; }
+
+    .desc-text { color: var(--text-muted); line-height: 1.6; margin-bottom: 2rem; font-size: 1rem; }
+
+    .specs-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; margin-bottom: 2rem; }
+    .specs-card h4 { font-size: 1rem; margin-bottom: 0.75rem; color: var(--primary); }
+    .specs-list { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; }
+    .specs-list li { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; color: var(--text); }
+    .specs-list li::before { content: "✓"; color: #10b981; font-weight: 900; }
+
+    .stock-info { margin-bottom: 1.5rem; font-size: 0.95rem; font-weight: 600; }
+    .stock-ok { color: #10b981; }
+    .stock-low { color: #fbbf24; }
+
+    .action-group { display: flex; gap: 1rem; align-items: center; }
+    .qty-selector {
+      display: flex; align-items: center; background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: 8px; overflow: hidden;
+    }
+    .qty-btn { background: none; border: none; color: #fff; width: 40px; height: 46px; font-size: 1.2rem; cursor: pointer; transition: background .2s; }
+    .qty-btn:hover { background: var(--card-hover); }
+    .qty-display { width: 50px; text-align: center; font-weight: 700; font-size: 1rem; }
+
+    .btn-cart-large {
+      flex-grow: 1; background: var(--primary); color: #000; border: none;
+      padding: 0.85rem 1.5rem; border-radius: 8px; font-size: 1rem; font-weight: 700;
+      cursor: pointer; transition: background .2s, transform .2s;
+    }
+    .btn-cart-large:hover { background: var(--primary-hover); transform: translateY(-2px); }
+
+    /* Not Found Durumu */
+    .not-found { text-align: center; padding: 5rem 1rem; }
+    .not-found h2 { font-size: 2rem; margin-bottom: 1rem; }
+    .not-found p { color: var(--text-muted); margin-bottom: 2rem; }
+
+    /* Cart Modal */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(4px);
+      z-index: 999; display: none; align-items: center; justify-content: center; padding: 1rem;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal-box {
+      background: var(--card-bg); border: 1px solid var(--border); width: 100%; max-width: 500px;
+      border-radius: 16px; padding: 1.5rem; max-height: 90vh; display: flex; flex-direction: column;
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 1rem; margin-bottom: 1rem; }
+    .close-btn { background: none; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer; }
+    .cart-items-list { overflow-y: auto; flex-grow: 1; display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1rem; }
+    .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 0.75rem; background: rgba(0,0,0,0.25); border-radius: 8px; border: 1px solid var(--border); }
+    .cart-item-info h4 { font-size: 0.95rem; margin-bottom: 4px; }
+    .cart-item-info span { font-size: 0.85rem; color: var(--primary); font-weight: 600; }
+    .cart-item-remove { background: #ef444420; color: #ef4444; border: 1px solid #ef444440; padding: 4px 8px; border-radius: 6px; cursor: pointer; font-size: 0.8rem; }
+    .cart-total { display: flex; justify-content: space-between; font-size: 1.15rem; font-weight: 700; padding: 1rem 0; border-top: 1px solid var(--border); }
+    .modal-actions { display: flex; gap: 10px; }
+    .btn-clear { flex: 1; background: transparent; border: 1px solid #ef4444; color: #ef4444; padding: 0.75rem; border-radius: 8px; cursor: pointer; font-weight: 600; }
+    .btn-checkout { flex: 2; background: var(--primary); border: none; color: #000; padding: 0.75rem; border-radius: 8px; cursor: pointer; font-weight: 700; }
+
+    footer { margin-top: auto; background: #080c14; border-top: 1px solid var(--border); padding: 2.5rem 5%; text-align: center; color: var(--text-muted); font-size: 0.9rem; }
+
+    @media (max-width: 850px) {
+      .detail-grid { grid-template-columns: 1fr; gap: 2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <a href="index.html" class="logo">🎬 <span>Cine</span>Vault</a>
+    <nav class="nav-links">
+      <a href="index.html">Katalog</a>
+      <a href="contact.html">İletişim & SSS</a>
+      <button class="cart-btn" id="cartOpenBtn">
+        🛒 Sepet <span class="cart-badge" id="sepet-sayac">0</span>
+      </button>
+    </nav>
+  </header>
+
+  <main class="detail-container" id="productContainer">
+    <!-- Ürün Verisi Dinamik Yüklenecek -->
+  </main>
+
+  <!-- Sepet Modalı -->
+  <div class="modal-overlay" id="cartModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Alışveriş Sepetiniz</h3>
+        <button class="close-btn" id="cartCloseBtn">&times;</button>
+      </div>
+      <div class="cart-items-list" id="cartItemsList"></div>
+      <div class="cart-total">
+        <span>Toplam:</span>
+        <span id="cartTotalPrice" style="color:var(--primary);">0 TL</span>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-clear" id="cartClearBtn">Temizle</button>
+        <button class="btn-checkout" onclick="alert('Siparişe geçiliyor...')">Siparişi Tamamla</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>&copy; 2025 CineVault Film Dağıtım. Orijinal lisanslı disk ve koleksiyon ürünleri.</p>
+  </footer>
+
+  <script>
+    let currentProduct = null;
+    let selectedQuantity = 1;
+
+    function getCart() { return JSON.parse(localStorage.getItem('cinevault_cart') || '[]'); }
+    function saveCart(cart) { localStorage.setItem('cinevault_cart', JSON.stringify(cart)); updateCartBadge(); }
+    function updateCartBadge() {
+      const badge = document.getElementById('sepet-sayac');
+      if (!badge) return;
+      const total = getCart().reduce((sum, item) => sum + item.adet, 0);
+      badge.textContent = total;
+    }
+
+    function renderCartModal() {
+      const list = document.getElementById('cartItemsList');
+      const totalEl = document.getElementById('cartTotalPrice');
+      const cart = getCart();
+      if (cart.length === 0) {
+        list.innerHTML = '<p style="text-align:center; color:var(--text-muted); padding: 2rem 0;">Sepetiniz boş.</p>';
+        totalEl.textContent = '0 TL';
+        return;
+      }
+      let html = '';
+      let sum = 0;
+      cart.forEach(item => {
+        sum += item.fiyat * item.adet;
+        html += `
+          <div class="cart-item">
+            <div class="cart-item-info">
+              <h4>${item.ad}</h4>
+              <span>${item.adet} adet × ${item.fiyat.toLocaleString('tr-TR')} TL</span>
+            </div>
+            <button class="cart-item-remove" onclick="removeItem(${item.id})">Sil</button>
+          </div>
+        `;
+      });
+      list.innerHTML = html;
+      totalEl.textContent = `${sum.toLocaleString('tr-TR')} TL`;
+    }
+
+    function removeItem(id) {
+      let cart = getCart().filter(item => item.id !== id);
+      saveCart(cart);
+      renderCartModal();
+    }
+
+    async function loadProduct() {
+      const params = new URLSearchParams(window.location.search);
+      const productId = parseInt(params.get('id'));
+      const container = document.getElementById('productContainer');
+
+      if (!productId) {
+        showNotFound();
+        return;
+      }
+
+      try {
+        const res = await fetch('products.json');
+        const products = await res.json();
+        currentProduct = products.find(p => p.id === productId);
+
+        if (!currentProduct) {
+          showNotFound();
+          return;
+        }
+
+        renderDetails(currentProduct);
+      } catch (e) {
+        console.error(e);
+        showNotFound();
+      }
+    }
+
+    function showNotFound() {
+      document.getElementById('productContainer').innerHTML = `
+        <div class="not-found">
+          <h2>⚠️ Aradığınız Film veya Eser Bulunamadı</h2>
+          <p>Ürün silinmiş veya geçersiz bir bağlantı takip etmiş olabilirsiniz.</p>
+          <a href="index.html" class="btn-cart-large" style="display:inline-block; max-width:240px; text-decoration:none;">Kataloğa Geri Dön</a>
+        </div>
+      `;
+    }
+
+    function renderDetails(p) {
+      const hasDiscount = p.eski_fiyat && p.eski_fiyat > p.fiyat;
+      const discountPercent = hasDiscount ? Math.round(((p.eski_fiyat - p.fiyat) / p.eski_fiyat) * 100) : 0;
+      const isLow = p.stok < 5;
+
+      document.title = `${p.ad} | CineVault Film`;
+
+      document.getElementById('productContainer').innerHTML = `
+        <div class="breadcrumb">
+          <a href="index.html">Katalog</a> / <span>${p.kategori}</span> / <span style="color:#fff;">${p.ad}</span>
+        </div>
+        <div class="detail-grid">
+          <div class="image-box">
+            <img src="${p.gorsel}" alt="${p.ad}">
+          </div>
+          <div class="content-box">
+            <span class="cat-tag">${p.kategori}</span>
+            <h1 class="title">${p.ad}</h1>
+            <div class="rating-row">
+              ★ ★ ★ ★ ★ <span class="rating-number">(${p.puan} / 5.0 Sinemasever Puanı)</span>
+            </div>
+            <div class="price-wrap">
+              <span class="current-price">${p.fiyat.toLocaleString('tr-TR')} TL</span>
+              ${hasDiscount ? `<span class="old-price">${p.eski_fiyat.toLocaleString('tr-TR')} TL</span>` : ''}
+              ${hasDiscount ? `<span class="badge-discount-tag">%${discountPercent} İndirim</span>` : ''}
+            </div>
+            <p class="desc-text">${p.kisa_aciklama}</p>
+
+            <div class="specs-card">
+              <h4>Kutu ve Medya Özellikleri</h4>
+              <ul class="specs-list">
+                ${p.ozellikler.map(oz => `<li>${oz}</li>`).join('')}
+              </ul>
+            </div>
+
+            <div class="stock-info">
+              Durum: ${isLow ? `<span class="stock-low">⚠️ Sınırlı Stok (Son ${p.stok} adet!)</span>` : `<span class="stock-ok">✓ Stokta Mevcut (${p.stok} adet)</span>`}
+            </div>
+
+            <div class="action-group">
+              <div class="qty-selector">
+                <button class="qty-btn" onclick="changeQty(-1)">-</button>
+                <span class="qty-display" id="qtyVal">1</span>
+                <button class="qty-btn" onclick="changeQty(1)">+</button>
+              </div>
+              <button class="btn-cart-large" onclick="addToCartDetailed()">Sepete Ekle</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function changeQty(delta) {
+      if (!currentProduct) return;
+      const next = selectedQuantity + delta;
+      if (next >= 1 && next <= currentProduct.stok) {
+        selectedQuantity = next;
+        document.getElementById('qtyVal').textContent = selectedQuantity;
+      }
+    }
+
+    function addToCartDetailed() {
+      if (!currentProduct) return;
+      let cart = getCart();
+      const existing = cart.find(i => i.id === currentProduct.id);
+
+      if (existing) {
+        if (existing.adet + selectedQuantity > currentProduct.stok) {
+          alert(`Maksimum stok miktarını aşamazsınız. Stok: ${currentProduct.stok}`);
+          return;
+        }
+        existing.adet += selectedQuantity;
+      } else {
+        cart.push({
+          id: currentProduct.id,
+          ad: currentProduct.ad,
+          fiyat: currentProduct.fiyat,
+          adet: selectedQuantity,
+          stok: currentProduct.stok
+        });
+      }
+
+      saveCart(cart);
+      alert(`${selectedQuantity} adet "${currentProduct.ad}" sepete eklendi!`);
+    }
+
+    const modal = document.getElementById('cartModal');
+    document.getElementById('cartOpenBtn').onclick = () => { renderCartModal(); modal.classList.add('active'); };
+    document.getElementById('cartCloseBtn').onclick = () => modal.classList.remove('active');
+    document.getElementById('cartClearBtn').onclick = () => { saveCart([]); renderCartModal(); };
+    modal.onclick = (e) => { if(e.target === modal) modal.classList.remove('active'); };
+
+    window.onload = () => {
+      updateCartBadge();
+      loadProduct();
+    };
+  </script>
+</body>
+</html>
